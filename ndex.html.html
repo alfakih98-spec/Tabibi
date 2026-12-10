@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ميديكير برو | MediCare Pro - التطبيق الطبي الشامل</title>
+    <!-- تحميل خط Tajawal و Inter من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- تحميل مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل أيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Inter', 'sans-serif'],
+                        en: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medical: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            200: '#bae0fd',
+                            300: '#7cc6fc',
+                            400: '#38a7f8',
+                            500: '#0e8be9',
+                            600: '#026ec7',
+                            700: '#0358a1',
+                            800: '#074b85',
+                            900: '#0c3f6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Tajawal', 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        .en-term {
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+            display: inline-block;
+        }
+        /* إخفاء شريط التمرير في القوائم الأفقية مع الحفاظ على التمرير */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .tab-active {
+            background-color: #026ec7;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(2, 110, 199, 0.25);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- تنبيه طبي علوي ثابت -->
+    <div class="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs sm:text-sm">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base shrink-0"></i>
+                <span>
+                    <strong>تنبيه طبي مهم:</strong> المعلومات الواردة في هذا التطبيق لأغراض التوعية والتثقيف الصحي فقط، ولا تُغني بأي حال عن استشارة الطبيب المختص أو التشخيص السريري.
+                </span>
+            </div>
+            <span class="hidden md:inline-block en-term text-xs font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">
+                Medical Disclaimer
+            </span>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي للتطبيق (Header) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- الشعار -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-medical-500 to-medical-700 text-white flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-heart-pulse text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">ميديكير برو</h1>
+                        <span class="en-term text-xs font-semibold text-medical-600 bg-medical-50 border border-medical-200 px-2 py-0.5 rounded-lg">MediCare Pro</span>
+                    </div>
+                    <p class="text-xs text-slate-500">المساعد الصحي الذكي والمرجع الطبي ثنائي اللغة</p>
+                </div>
+            </div>
+
+            <!-- زر الطوارئ السريع -->
+            <div class="flex items-center gap-2">
+                <button onclick="switchTab('first-aid')" class="flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3.5 py-2 rounded-xl text-sm font-bold transition">
+                    <i class="fa-solid fa-kit-medical text-rose-600"></i>
+                    <span>إسعافات أولية عاجلة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط التنقل بين الأقسام الخمسة -->
+        <nav class="bg-slate-50/80 border-t border-slate-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button onclick="switchTab('symptom-checker')" id="nav-symptom-checker" class="nav-btn tab-active flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-stethoscope"></i>
+                    <span>فاحص الأعراض الذكي</span>
+                </button>
+                <button onclick="switchTab('medications')" id="nav-medications" class="nav-btn bg-white hover:bg-medical-50 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-pills"></i>
+                    <span>دليل الأدوية</span>
+                </button>
+                <button onclick="switchTab('calculators')" id="nav-calculators" class="nav-btn bg-white hover:bg-medical-50 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-calculator"></i>
+                    <span>الحاسبات الطبية</span>
+                </button>
+                <button onclick="switchTab('first-aid')" id="nav-first-aid" class="nav-btn bg-white hover:bg-medical-50 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-truck-medical"></i>
+                    <span>الإسعافات الأولية</span>
+                </button>
+                <button onclick="switchTab('health-tracker')" id="nav-health-tracker" class="nav-btn bg-white hover:bg-medical-50 text-slate-700 border border-slate-200 flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all">
+                    <i class="fa-solid fa-notes-medical"></i>
+                    <span>سجل المتابعة الصحية</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- القسم 1: فاحص الأعراض الذكي التفاعلي (Symptom Checker)     -->
+        <!-- ========================================================= -->
+        <section id="tab-symptom-checker" class="tab-section animate-fade-in">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="bg-medical-100 text-medical-700 p-2 rounded-xl"><i class="fa-solid fa-stethoscope"></i></span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">فاحص الأعراض الذكي التفاعلي</h2>
+                        </div>
+                        <p class="text-sm text-slate-500">اختر الأعراض التي تشعر بها وحدد شدتها ومدتها للحصول على تقييم أولي وإرشادات طبية.</p>
+                    </div>
+                    <span class="en-term text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">Interactive Symptom Checker</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- العمود الأيمن: اختيار الأعراض -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-800 mb-3">1. اختر الأعراض الشائعة (يمكنك اختيار أكثر من عرض):</label>
+                            <div id="symptoms-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <!-- يتم تعبئة البطاقات برمجياً -->
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200/80">
+                            <!-- تحديد الشدة -->
+                            <div>
+                                <label for="symptom-severity" class="block text-sm font-bold text-slate-800 mb-2">
+                                    2. شدة الأعراض <span class="en-term text-xs text-slate-500">(Severity)</span>
+                                </label>
+                                <select id="symptom-severity" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                    <option value="mild">خفيفة (Mild) - لا تعيق النشاط اليومي</option>
+                                    <option value="moderate" selected>متوسطة (Moderate) - تسبب انزعاجاً ملحوظاً</option>
+                                    <option value="severe">شديدة (Severe) - تؤثر بشدة على الراحة والنشاط</option>
+                                </select>
+                            </div>
+
+                            <!-- تحديد المدة -->
+                            <div>
+                                <label for="symptom-duration" class="block text-sm font-bold text-slate-800 mb-2">
+                                    3. مدة الأعراض <span class="en-term text-xs text-slate-500">(Duration)</span>
+                                </label>
+                                <select id="symptom-duration" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-medical-500">
+                                    <option value="hours">أقل من 24 ساعة (Acute)</option>
+                                    <option value="days" selected>من يوم إلى 3 أيام (1-3 Days)</option>
+                                    <option value="week">أكثر من 3 أيام / مستمرة (Persistent)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-3">
+                            <button onclick="analyzeSymptoms()" class="flex-grow sm:flex-grow-0 bg-medical-600 hover:bg-medical-700 text-white font-bold px-6 py-3 rounded-xl shadow-md shadow-medical-600/20 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                                <span>تحليل الأعراض وعرض الإرشادات</span>
+                            </button>
+                            <button onclick="resetSymptoms()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-3 rounded-xl transition text-sm">
+                                إعادة تعيين
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- العمود الأيسر: نتيجة التحليل -->
+                    <div class="lg:col-span-5">
+                        <div id="symptom-result-box" class="h-full bg-medical-50/70 border border-medical-200 rounded-2xl p-6 flex flex-col justify-center">
+                            <div class="text-center py-8 space-y-3">
+                                <div class="w-16 h-16 rounded-full bg-medical-100 text-medical-600 flex items-center justify-center mx-auto text-2xl">
+                                    <i class="fa-solid fa-user-doctor"></i>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-800">بانتظار اختيار الأعراض</h3>
+                                <p class="text-sm text-slate-600 max-w-sm mx-auto">
+                                    حدد عرضاً واحداً أو أكثر من القائمة الجانبية واضغط على زر التحليل للحصول على الأسباب المحتملة والإرشادات الأولية.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- القسم 2: دليل الأدوية والمواد الفعالة (Medication Guide)     -->
+        <!-- ========================================================= -->
+        <section id="tab-medications" class="tab-section hidden animate-fade-in">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="bg-medical-100 text-medical-700 p-2 rounded-xl"><i class="fa-solid fa-pills"></i></span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">دليل الأدوية والمواد الفعالة</h2>
+                        </div>
+                        <p class="text-sm text-slate-500">ابحث بالاسم العربي أو الإنجليزي أو المادة الفعالة لمعرفة دواعي الاستعمال والجرعات والتحذيرات.</p>
+                    </div>
+                    <span class="en-term text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">Bilingual Medication Guide</span>
+                </div>
+
+                <!-- شريط البحث والفلترة -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="md:col-span-2 relative">
+                        <i class="fa-solid fa-search absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="med-search" oninput="filterMedications()" placeholder="ابحث باسم الدواء أو المادة الفعالة (مثال: باراسيتامول، Paracetamol، مضاد حيوي)..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pr-11 pl-4 py-3 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-medical-500">
+                    </div>
+                    <div>
+                        <select id="med-category" onchange="filterMedications()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-medical-500">
+                            <option value="all">جميع التصنيفات الدوائية</option>
+                            <option value="analgesic">مسكنات الألم وخافضات الحرارة (Analgesics)</option>
+                            <option value="antibiotic">المضادات الحيوية (Antibiotics)</option>
+                            <option value="gi">أدوية الجهاز الهضمي (Gastrointestinal)</option>
+                            <option value="allergy">مضادات الحساسية والرشح (Antihistamines)</option>
+                            <option value="chronic">أدوية الضغط والسكري (Chronic Care)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- قائمة بطاقات الأدوية -->
+                <div id="medications-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- يتم توليد البطاقات عبر JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- القسم 3: الحاسبات الطبية المتكاملة (Medical Calculators)   -->
+        <!-- ========================================================= -->
+        <section id="tab-calculators" class="tab-section hidden animate-fade-in">
+            <div class="space-y-6">
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                        <div>
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="bg-medical-100 text-medical-700 p-2 rounded-xl"><i class="fa-solid fa-calculator"></i></span>
+                                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">الحاسبات الطبية والمؤشرات الحيوية</h2>
+                            </div>
+                            <p class="text-sm text-slate-500">أدوات دقيقة لحساب مؤشر كتلة الجسم، احتياج السوائل والسعرات، وتقييم قراءات ضغط الدم والنبض.</p>
+                        </div>
+                        <span class="en-term text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-xl">Medical Calculators</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- الحاسبة 1: مؤشر كتلة الجسم BMI والوزن المثالي -->
+                        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-lg text-slate-900">مؤشر كتلة الجسم والوزن المثالي</h3>
+                                    <span class="en-term text-xs font-bold bg-medical-100 text-medical-700 px-2 py-1 rounded-lg">BMI & IBW</span>
+                                </div>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">الجنس (Gender)</label>
+                                        <select id="bmi-gender" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                            <option value="male">ذكر (Male)</option>
+                                            <option value="female">أنثى (Female)</option>
+                                        </select>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">الوزن (كجم / kg)</label>
+                                            <input type="number" id="bmi-weight" placeholder="70" min="20" max="300" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">الطول (سم / cm)</label>
+                                            <input type="number" id="bmi-height" placeholder="175" min="100" max="250" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                        </div>
+                                    </div>
+                                    <button onclick="calculateBMI()" class="w-full bg-medical-600 hover:bg-medical-700 text-white font-bold py-2.5 rounded-xl text-sm transition mt-2">
+                                        احسب المؤشر والوزن المثالي
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="bmi-result" class="mt-4 pt-4 border-t border-slate-200 text-sm text-slate-600">
+                                أدخل الوزن والطول لعرض النتيجة والتصنيف الطبي.
+                            </div>
+                        </div>
+
+                        <!-- الحاسبة 2: احتياج الماء اليومي والسعرات الحرارية -->
+                        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-lg text-slate-900">الماء اليومي والسعرات</h3>
+                                    <span class="en-term text-xs font-bold bg-cyan-100 text-cyan-800 px-2 py-1 rounded-lg">Water & TDEE</span>
+                                </div>
+                                <div class="space-y-3">
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">الوزن (كجم)</label>
+                                            <input type="number" id="cal-weight" placeholder="70" min="20" max="300" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">العمر (سنة)</label>
+                                            <input type="number" id="cal-age" placeholder="30" min="10" max="110" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">الطول (سم)</label>
+                                            <input type="number" id="cal-height" placeholder="175" min="100" max="250" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">الجنس</label>
+                                            <select id="cal-gender" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                                <option value="male">ذكر</option>
+                                                <option value="female">أنثى</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">مستوى النشاط البدني (Activity Level)</label>
+                                        <select id="cal-activity" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                            <option value="1.2">خامل / عمل مكتبي (Sedentary)</option>
+                                            <option value="1.375" selected>نشاط خفيف 1-3 أيام/أسبوع (Light)</option>
+                                            <option value="1.55">نشاط متوسط 3-5 أيام/أسبوع (Moderate)</option>
+                                            <option value="1.725">نشاط عالٍ يومياً (Active)</option>
+                                        </select>
+                                    </div>
+                                    <button onclick="calculateHydrationCalories()" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
+                                        احسب الاحتياج اليومي
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="cal-result" class="mt-4 pt-4 border-t border-slate-200 text-sm text-slate-600">
+                                أدخل بياناتك لحساب كمية الماء باللتر والسعرات الحرارية.
+                            </div>
+                        </div>
+
+                        <!-- الحاسبة 3: تقييم ضغط الدم ومعدل النبض الطبيعي -->
+                        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="font-bold text-lg text-slate-900">تقييم ضغط الدم والنبض</h3>
+                                    <span class="en-term text-xs font-bold bg-rose-100 text-rose-800 px-2 py-1 rounded-lg">BP & Heart Rate</span>
+                                </div>
+                                <div class="space-y-3">
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">الضغط الانقباضي (Systolic)</label>
+                                            <input type="number" id="bp-sys" placeholder="120" min="60" max="260" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1">الضغط الانبساطي (Diastolic)</label>
+                                            <input type="number" id="bp-dia" placeholder="80" min="40" max="160" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">معدل النبض أثناء الراحة (نبضة/دقيقة - BPM)</label>
+                                        <input type="number" id="bp-pulse" placeholder="72" min="30" max="220" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                    </div>
+                                    <button onclick="evaluateVitals()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm transition mt-2">
+                                        تقييم القراءات الحيوية
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="bp-result" class="mt-4 pt-4 border-t border-slate-200 text-sm text-slate-600">
+                                المعدل الطبيعي للبالغين: الضغط أقل من 120/80 والنبض 60-100 نبضة/دقيقة.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- القسم 4: دليل الإسعافات الأولية السريعة (First Aid Guide)    -->
+        <!-- ========================================================= -->
+        <section id="tab-first-aid" class="tab-section hidden animate-fade-in">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="bg-rose-100 text-rose-700 p-2 rounded-xl"><i class="fa-solid fa-truck-medical"></i></span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">دليل الإسعافات الأولية السريعة</h2>
+                        </div>
+                        <p class="text-sm text-slate-500">خطوات عملية مرتبة للتعامل الفوري مع الحالات الطارئة لحين وصول المساعدة الطبية.</p>
+                    </div>
+                    <span class="en-term text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl">Emergency First Aid</span>
+                </div>
+
+                <!-- أزرار اختيار الحالة الطارئة -->
+                <div id="first-aid-tabs" class="flex flex-wrap gap-2.5 mb-6">
+                    <!-- يتم توليدها برمجياً -->
+                </div>
+
+                <!-- عرض تفاصيل الحالة المختارة -->
+                <div id="first-aid-content" class="bg-slate-50 rounded-2xl border border-slate-200 p-5 sm:p-7">
+                    <!-- يتم توليد المحتوى برمجياً -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- القسم 5: سجل المتابعة الصحية الشخصي (Health Tracker)      -->
+        <!-- ========================================================= -->
+        <section id="tab-health-tracker" class="tab-section hidden animate-fade-in">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-5 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="bg-emerald-100 text-emerald-700 p-2 rounded-xl"><i class="fa-solid fa-notes-medical"></i></span>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">سجل المتابعة الصحية الشخصي</h2>
+                        </div>
+                        <p class="text-sm text-slate-500">سجّل قراءات ضغط الدم، مستوى السكر، ومواعيد أدويتك اليومية. تُحفظ البيانات تلقائياً في متصفحك.</p>
+                    </div>
+                    <span class="en-term text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl">Local Health Log</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- نموذج إضافة قراءة أو دواء -->
+                    <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                        <h3 class="font-bold text-lg text-slate-900 border-b border-slate-200 pb-2">إضافة سجل صحي جديد</h3>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">نوع السجل (Record Type)</label>
+                            <select id="tracker-type" onchange="toggleTrackerFields()" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-medium">
+                                <option value="bp">قراءة ضغط الدم والنبض (Blood Pressure)</option>
+                                <option value="glucose">قياس سكر الدم (Blood Glucose)</option>
+                                <option value="medication">جرعة دواء يومية (Daily Medication)</option>
+                            </select>
+                        </div>
+
+                        <!-- حقول ضغط الدم -->
+                        <div id="fields-bp" class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">الانقباضي</label>
+                                <input type="number" id="track-sys" placeholder="120" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">الانبساطي</label>
+                                <input type="number" id="track-dia" placeholder="80" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">النبض</label>
+                                <input type="number" id="track-pulse" placeholder="75" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                            </div>
+                        </div>
+
+                        <!-- حقول سكر الدم -->
+                        <div id="fields-glucose" class="hidden grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">القراءة (mg/dL)</label>
+                                <input type="number" id="track-glucose-val" placeholder="105" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">حالة القياس</label>
+                                <select id="track-glucose-state" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                                    <option value="صائم (Fasting)">صائم (Fasting)</option>
+                                    <option value="بعد الأكل بساعتين (Postprandial)">بعد الأكل بساعتين</option>
+                                    <option value="عشوائي (Random)">عشوائي (Random)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- حقول الأدوية اليومية -->
+                        <div id="fields-medication" class="hidden space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">اسم الدواء والتركيز</label>
+                                <input type="text" id="track-med-name" placeholder="مثال: أملوديبين 5 ملغ" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">التوقيت / الجرعة</label>
+                                <input type="text" id="track-med-dose" placeholder="حبة واحدة صباحاً بعد الإفطار" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات إضافية (اختياري)</label>
+                            <input type="text" id="track-notes" placeholder="مثال: قبل النوم، شعور بدوخة خفيفة..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                        </div>
+
+                        <button onclick="addHealthRecord()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus-circle"></i>
+                            <span>حفظ في السجل الشخصي</span>
+                        </button>
+                    </div>
+
+                    <!-- عرض السجلات المحفوظة -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-lg text-slate-900">القراءات والأدوية المسجلة</h3>
+                            <button onclick="clearHealthRecords()" class="text-xs text-rose-600 hover:text-rose-800 font-bold bg-rose-50 px-3 py-1.5 rounded-lg transition">
+                                <i class="fa-solid fa-trash-can ml-1"></i> مسح السجل
+                            </button>
+                        </div>
+
+                        <div id="health-records-list" class="space-y-3 max-h-[450px] overflow-y-auto pr-1">
+                            <!-- يتم عرض السجلات المحفوظة من localStorage هنا -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- تذييل الصفحة (Footer) -->
+    <footer class="bg-white border-t border-slate-200 mt-10 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shield-heart text-medical-600 text-base"></i>
+                <span><strong>ميديكير برو (MediCare Pro)</strong> — منصة تثقيف ومتابعة صحية تفاعلية.</span>
+            </div>
+            <p class="text-center sm:text-left text-slate-400">
+                في حالات الطوارئ الطبية الحرجة، يُرجى الاتصال برقم الإسعاف المحلي فوراً أو التوجه لأقرب قسم طوارئ.
+            </p>
+        </div>
+    </footer>
+
+    <!-- صندوق رسائل الإشعارات المخصص (بديل alert) -->
+    <div id="toast-box" class="fixed bottom-5 left-5 z-50 hidden items-center gap-3 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-sm font-medium transition-all">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message">تم الحفظ بنجاح</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. بيانات فاحص الأعراض الذكي (Symptom Checker Data)
+        // =========================================================================
+        const symptomsData = [
+            {
+                id: 'headache',
+                ar: 'الصداع',
+                en: 'Headache',
+                icon: 'fa-head-side-virus',
+                causes: ['الصداع التوتري الناتج عن الإجهاد وقلة النوم', 'الجفاف ونقص شرب السوائل', 'الصداع النصفي (Migraine)', 'ارتفاع ضغط الدم أو إجهاد العين'],
+                advice: ['الراحة في غرفة هادئة ومظلمة نسبياً', 'شرب كمية كافية من الماء (كوبين فوراً)', 'تجنب الشاشات الساطعة والضوضاء', 'يمكن استخدام مسكن بسيط مثل الباراسيتامول عند اللزوم'],
+                redFlags: 'صداع مفاجئ وعنيف جداً ("أسوأ صداع في حياتك")، أو مصحوب بتيبس الرقبة، حمى شديدة، تشوش الرؤية، أو صعوبة في الكلام.'
+            },
+            {
+                id: 'fever',
+                ar: 'الحمى / ارتفاع الحرارة',
+                en: 'Fever (Pyrexia)',
+                icon: 'fa-temperature-high',
+                causes: ['عدوى فيروسية شائعة (نزلة برد أو إنفلونزا)', 'التهاب بكتيري (مثل التهاب الحلق أو المسالك البولية)', 'الإجهاد الحراري أو الجفاف'],
+                advice: ['الإكثار من السوائل الدافئة والماء لتعويض الفاقد بالتعرق', 'عمل كمادات ماء فاتر (وليس مثلجاً) على الجبهة والأطراف', 'ارتداء ملابس قطنية خفيفة والراحة التامة', 'مراقبة درجة الحرارة كل 4 ساعات'],
+                redFlags: 'ارتفاع الحرارة فوق 39.5 درجة مئوية دون استجابة لخافضات الحرارة، أو استمرارها لأكثر من 3 أيام، أو وجود طفح جلدي أو تشنجات.'
+            },
+            {
+                id: 'stomach_pain',
+                ar: 'آلام المعدة والبطن',
+                en: 'Abdominal Pain',
+                icon: 'fa-stomach',
+                causes: ['عسر الهضم أو التهاب المعدة الحاد', 'القولون العصبي وتجمع الغازات', 'التسمم الغذائي أو النزلة المعوية', 'ارتجاع المريء وحموضة المعدة'],
+                advice: ['تناول وجبات خفيفة وسهلة الهضم (أرز مسلوق، موز، خبز محمص)', 'تجنب الأطعمة الدسمة، الحارة، والمشروبات الغازية والكافيين', 'شرب منقوع النعناع أو البابونج الدافئ لتهدئة التقلصات'],
+                redFlags: 'ألم حاد ومفاجئ يتركز في الجانب الأيمن السفلي من البطن (اشتباه الزائدة الدودية)، أو قيء مستمر ودموي، أو اصفرار العينين.'
+            },
+            {
+                id: 'cough',
+                ar: 'السعال / الكحة',
+                en: 'Cough',
+                icon: 'fa-lungs-virus',
+                causes: ['التهاب الجهاز التنفسي العلوي الفيروسي', 'التهاب الشعب الهوائية الحاد', 'الحساسية الموسمية أو تهيج مجرى التنفس', 'الارتجاع المعدي المريئي'],
+                advice: ['استنشاق بخار الماء الدافئ لترطيب الشعب الهوائية', 'تناول ملعقة عسل طبيعي (للبالغين والأطفال فوق سنة)', 'رفع الرأس بوسادة إضافية أثناء النوم', 'تجنب التدخين والأتربة والعطور النفاذة'],
+                redFlags: 'ضيق شديد في التنفس، ألم في الصدر، سعال مصحوب بدم، أو صوت صفير واضح أثناء التنفس.'
+            },
+            {
+                id: 'fatigue',
+                ar: 'الإرهاق والضعف العام',
+                en: 'Fatigue & Weakness',
+                icon: 'fa-battery-quarter',
+                causes: ['قلة النوم واضطراب الساعة البيولوجية', 'نقص الفيتامينات والمعادن (مثل الحديد، فيتامين D، أو B12)', 'الجفاف أو انخفاض ضغط الدم', 'الإجهاد النفسي والبدني المتراكم'],
+                advice: ['تنظيم ساعات النوم (7-8 ساعات ليلاً)', 'الاهتمام بالتغذية المتوازنة الغنية بالبروتين والخضروات', 'شرب كميات كافية من الماء على مدار اليوم', 'إجراء فحص دم شامل (CBC) وفيتامين D في حال استمرار الإرهاق'],
+                redFlags: 'إرهاق مفاجئ مصحوب بدوخة شديدة، خفقان سريع في القلب، شحوب واضح، أو فقدان وزن غير مبرر.'
+            },
+            {
+                id: 'sore_throat',
+                ar: 'التهاب واحتقان الحلق',
+                en: 'Sore Throat',
+                icon: 'fa-head-side-cough',
+                causes: ['عدوى فيروسية في الحلق والأنف (السبب الأكثر شيوعاً)', 'التهاب اللوزتين البكتيري', 'جفاف الحلق بسبب التنفس من الفم أو الهواء الجاف'],
+                advice: ['الغرغرة بالماء الدافئ والملح (نصف ملعقة صغيرة في كوب ماء) 3 مرات يومياً', 'شرب السوائل الدافئة بكثرة وتجنب المشروبات شديدة البرودة', 'استخدام أقراص الاستحلاب الملطفة للحلق'],
+                redFlags: 'صعوبة شديدة في البلع أو فتح الفم، تورم واضح في الرقبة، أو ظهور بقع بيضاء صديدية على اللوزتين مع حرارة عالية.'
+            }
+        ];
+
+        let selectedSymptoms = new Set();
+
+        function renderSymptomsGrid() {
+            const grid = document.getElementById('symptoms-grid');
+            grid.innerHTML = symptomsData.map(s => {
+                const isSelected = selectedSymptoms.has(s.id);
+                return `
+                    <button type="button" onclick="toggleSymptom('${s.id}')" 
+                        class="p-3.5 rounded-2xl border text-right transition-all flex flex-col justify-between gap-2 ${
+                            isSelected 
+                            ? 'bg-medical-600 text-white border-medical-600 shadow-md shadow-medical-600/20' 
+                            : 'bg-slate-50 hover:bg-medical-50 text-slate-800 border-slate-200'
+                        }">
+                        <div class="flex items-center justify-between w-full">
+                            <i class="fa-solid ${s.icon} text-lg ${isSelected ? 'text-white' : 'text-medical-600'}"></i>
+                            <i class="fa-solid ${isSelected ? 'fa-circle-check text-white' : 'fa-circle text-slate-300'} text-sm"></i>
+                        </div>
+                        <div>
+                            <div class="font-bold text-sm leading-tight">${s.ar}</div>
+                            <div class="en-term text-[11px] ${isSelected ? 'text-medical-100' : 'text-slate-400'}">${s.en}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleSymptom(id) {
+            if (selectedSymptoms.has(id)) {
+                selectedSymptoms.delete(id);
+            } else {
+                selectedSymptoms.add(id);
+            }
+            renderSymptomsGrid();
+        }
+
+        function resetSymptoms() {
+            selectedSymptoms.clear();
+            document.getElementById('symptom-severity').value = 'moderate';
+            document.getElementById('symptom-duration').value = 'days';
+            renderSymptomsGrid();
+            document.getElementById('symptom-result-box').innerHTML = `
+                <div class="text-center py-8 space-y-3">
+                    <div class="w-16 h-16 rounded-full bg-medical-100 text-medical-600 flex items-center justify-center mx-auto text-2xl">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">بانتظار اختيار الأعراض</h3>
+                    <p class="text-sm text-slate-600 max-w-sm mx-auto">
+                        حدد عرضاً واحداً أو أكثر من القائمة الجانبية واضغط على زر التحليل للحصول على الأسباب المحتملة والإرشادات الأولية.
+                    </p>
+                </div>
+            `;
+        }
+
+        function analyzeSymptoms() {
+            if (selectedSymptoms.size === 0) {
+                showToast('يرجى اختيار عرض واحد على الأقل للتحليل', 'warning');
+                return;
+            }
+
+            const severity = document.getElementById('symptom-severity').value;
+            const duration = document.getElementById('symptom-duration').value;
+            const activeList = symptomsData.filter(s => selectedSymptoms.has(s.id));
+
+            // تحديد مستوى الأولوية الطبية
+            let urgencyBadge = '';
+            if (severity === 'severe' || duration === 'week') {
+                urgencyBadge = `
+                    <div class="bg-rose-100 border border-rose-300 text-rose-900 p-3.5 rounded-xl flex items-start gap-2.5 mb-4">
+                        <i class="fa-solid fa-circle-exclamation text-rose-600 text-lg mt-0.5"></i>
+                        <div class="text-xs sm:text-sm">
+                            <strong>توصية بمراجعة الطبيب قريباً:</strong> نظراً لشدة الأعراض أو استمرارها لفترة طويلة، يُنصح بزيارة الطبيب لإجراء الفحص السريري الدقيق.
+                        </div>
+                    </div>
+                `;
+            } else {
+                urgencyBadge = `
+                    <div class="bg-emerald-100 border border-emerald-300 text-emerald-900 p-3.5 rounded-xl flex items-start gap-2.5 mb-4">
+                        <i class="fa-solid fa-circle-info text-emerald-600 text-lg mt-0.5"></i>
+                        <div class="text-xs sm:text-sm">
+                            <strong>رعاية منزلية ومراقبة:</strong> الأعراض تبدو في نطاقها الأولي، اتبع الإرشادات أدناه وراقب أي تطور خلال 24-48 ساعة.
+                        </div>
+                    </div>
+                `;
+            }
+
+            // تجميع الأسباب والإرشادات وعلامات الخطر
+            let causesHtml = '';
+            let adviceHtml = '';
+            let redFlagsHtml = '';
+
+            activeList.forEach(item => {
+                causesHtml += `<li class="mb-1"><strong>${item.ar}:</strong> ${item.causes.slice(0, 2).join('، ')}.</li>`;
+                adviceHtml += `<li class="mb-1">${item.advice[0]} (${item.ar}).</li>`;
+                redFlagsHtml += `<li class="mb-1"><strong>في حالة ${item.ar}:</strong> ${item.redFlags}</li>`;
+            });
+
+            document.getElementById('symptom-result-box').innerHTML = `
+                <div class="space-y-4 animate-fade-in">
+                    <div class="flex items-center justify-between border-b border-medical-200 pb-3">
+                        <h3 class="font-extrabold text-lg text-medical-900">التقرير الإرشادي الأولي</h3>
+                        <span class="text-xs font-bold bg-white text-medical-700 px-2.5 py-1 rounded-lg border border-medical-200">
+                            ${activeList.length} أعراض محددة
+                        </span>
+                    </div>
+
+                    ${urgencyBadge}
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200/80 space-y-2">
+                        <h4 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-list-ul text-medical-600"></i>
+                            <span>الأسباب الشائعة المحتملة <span class="en-term text-xs text-slate-400">(Possible Causes)</span>:</span>
+                        </h4>
+                        <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1">${causesHtml}</ul>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-slate-200/80 space-y-2">
+                        <h4 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-hand-holding-medical text-emerald-600"></i>
+                            <span>إرشادات الرعاية الأولية <span class="en-term text-xs text-slate-400">(Self-Care)</span>:</span>
+                        </h4>
+                        <ul class="list-disc list-inside text-xs sm:text-sm text-slate-700 space-y-1">${adviceHtml}</ul>
+                    </div>
+
+                    <div class="bg-rose-50 p-4 rounded-xl border border-rose-200 space-y-2">
+                        <h4 class="text-sm font-bold text-rose-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+                            <span>متى يجب التوجه للطبيب فوراً؟ <span class="en-term text-xs text-rose-500">(Red Flags)</span>:</span>
+                        </h4>
+                        <ul class="list-disc list-inside text-xs text-rose-800 space-y-1">${redFlagsHtml}</ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 2. قاعدة بيانات دليل الأدوية (Bilingual Medication Guide)
+        // =========================================================================
+        const medicationsData = [
+            {
+                nameAr: 'باراسيتامول (بنادول / أدول)',
+                nameEn: 'Paracetamol (Acetaminophen)',
+                category: 'analgesic',
+                categoryLabel: 'مسكن وخافض حرارة',
+                indications: 'تسكين الآلام الخفيفة إلى المتوسطة (الصداع، آلام الأسنان، آلام العضلات) وخفض الحمى.',
+                dosage: 'للبالغين: 500 ملغ إلى 1000 ملغ كل 6 ساعات عند الحاجة (بحد أقصى 4000 ملغ يومياً).',
+                warnings: 'تجنب تجاوز الجرعة القصوى اليومية لتفادي إجهاد أو تلف الكبد. راجع مكونات أدوية البرد الأخرى لعدم تكرار المادة الفعالة.'
+            },
+            {
+                nameAr: 'إيبوبروفين (بروفين)',
+                nameEn: 'Ibuprofen (NSAID)',
+                category: 'analgesic',
+                categoryLabel: 'مضاد التهاب ومسكن',
+                indications: 'تخفيف الألم والالتهاب والحمى، آلام المفاصل، والصداع النصفي.',
+                dosage: 'للبالغين: 200 - 400 ملغ كل 6-8 ساعات بعد الطعام (بحد أقصى 1200 ملغ بدون وصفة).',
+                warnings: 'يُؤخذ بعد الأكل لتقليل تهيج المعدة. يُمنع لمرضى قرحة المعدة النشطة، القصور الكلوي الشديد، أو في الأشهر الأخيرة من الحمل.'
+            },
+            {
+                nameAr: 'أموكسيسيلين + كلافولانيك (أوغمنتين)',
+                nameEn: 'Amoxicillin / Clavulanate',
+                category: 'antibiotic',
+                categoryLabel: 'مضاد حيوي واسع الطيف',
+                indications: 'علاج الالتهابات البكتيرية مثل التهاب الجيوب الأنفية، التهاب اللوزتين البكتيري، والتهابات الجهاز التنفسي.',
+                dosage: 'حسب وصف الطبيب (غالباً 625 ملغ أو 1000 ملغ كل 12 ساعة لمدة 5-7 أيام) في بداية الوجبة.',
+                warnings: 'لا يُصرف إلا بوصفة طبية. يجب إكمال الكورس العلاجي كاملاً. يُمنع لمن لديهم حساسية من البنسلين.'
+            },
+            {
+                nameAr: 'أوميبرازول (لوسيك / أوميز)',
+                nameEn: 'Omeprazole (PPI)',
+                category: 'gi',
+                categoryLabel: 'مثبط حموضة المعدة',
+                indications: 'علاج ارتجاع المريء، قرحة المعدة والاثني عشر، وحرقة الفؤاد المزمنة.',
+                dosage: '20 ملغ مرة واحدة يومياً قبل وجبة الإفطار بنصف ساعة.',
+                warnings: 'الاستخدام طويل الأمد دون إشراف طبي قد يقلل من امتصاص فيتامين B12 والمغنيسيوم.'
+            },
+            {
+                nameAr: 'لوراتادين (كلاريتين)',
+                nameEn: 'Loratadine (Antihistamine)',
+                category: 'allergy',
+                categoryLabel: 'مضاد للحساسية (لا يسبب النعاس)',
+                indications: 'تخفيف أعراض حساسية الأنف الموسمية، العطس، سيلان الأنف، والحكة الجلدية.',
+                dosage: 'للبالغين: قرص واحد (10 ملغ) مرة واحدة يومياً.',
+                warnings: 'آمن عموماً ولا يسبب النعاس لدى معظم المستخدمين، يُستشار الطبيب في حالات قصور الكبد.'
+            },
+            {
+                nameAr: 'ميتفورمين (جلوكوفاج)',
+                nameEn: 'Metformin HCl',
+                category: 'chronic',
+                categoryLabel: 'منظم سكر الدم',
+                indications: 'الخط الأول لعلاج مرض السكري من النوع الثاني وتحسين حساسية الإنسولين.',
+                dosage: '500 ملغ إلى 1000 ملغ مع الوجبات حسب خطة الطبيب المعالج.',
+                warnings: 'يُؤخذ مع الطعام لتقليل اضطرابات الجهاز الهضمي. يجب فحص وظائف الكلى دورياً ومراقبة مستوى فيتامين B12.'
+            },
+            {
+                nameAr: 'هيوسين بيوتيل بروميد (بسكوبان)',
+                nameEn: 'Hyoscine Butylbromide',
+                category: 'gi',
+                categoryLabel: 'مضاد للتقلصات والمغص',
+                indications: 'تخفيف تقلصات المعدة والأمعاء، آلام القولون العصبي، والمغص الكلوي أو المراري.',
+                dosage: '10 - 20 ملغ (قرص إلى قرصين) 3 مرات يومياً عند اللزوم.',
+                warnings: 'قد يسبب جفافاً خفيفاً في الفم. يُمنع لمرضى المياه الزرقاء (الجلوكوما) أو تضخم البروستاتا المصحوب باحتباس البول.'
+            },
+            {
+                nameAr: 'أملوديبين (نورفاسك)',
+                nameEn: 'Amlodipine',
+                category: 'chronic',
+                categoryLabel: 'خافض لضغط الدم',
+                indications: 'علاج ارتفاع ضغط الدم الأساسي والوقاية من الذبحة الصدرية.',
+                dosage: '5 ملغ إلى 10 ملغ مرة واحدة يومياً في نفس الموعد.',
+                warnings: 'لا تتوقف عن تناول الدواء فجأة. قد يسبب تورماً خفيفاً في الكاحلين لدى بعض المرضى، راجع طبيبك إذا لاحظت ذلك.'
+            }
+        ];
+
+        function renderMedications(list) {
+            const grid = document.getElementById('medications-grid');
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-slate-50 rounded-2xl border border-slate-200">
+                        <i class="fa-solid fa-pills text-3xl text-slate-300 mb-2"></i>
+                        <p class="font-bold text-slate-700">لم يتم العثور على أدوية مطابقة لبحثك</p>
+                        <p class="text-xs text-slate-500 mt-1">جرب البحث بالاسم العلمي أو اختر تصنيفاً آخر.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(med => `
+                <div class="bg-slate-50 hover:bg-white rounded-2xl border border-slate-200 hover:border-medical-300 hover:shadow-md transition-all p-5 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-bold bg-medical-100 text-medical-800 px-2.5 py-1 rounded-lg">${med.categoryLabel}</span>
+                        </div>
+                        <h3 class="font-extrabold text-base text-slate-900">${med.nameAr}</h3>
+                        <p class="en-term text-xs font-semibold text-medical-600 mb-3">${med.nameEn}</p>
+                        
+                        <div class="space-y-2.5 text-xs text-slate-700 border-t border-slate-200/80 pt-3">
+                            <div>
+                                <span class="font-bold text-slate-900 block mb-0.5"><i class="fa-solid fa-check-circle text-emerald-600 ml-1"></i> دواعي الاستعمال:</span>
+                                <p class="leading-relaxed">${med.indications}</p>
+                            </div>
+                            <div>
+                                <span class="font-bold text-slate-900 block mb-0.5"><i class="fa-solid fa-clock text-medical-600 ml-1"></i> الجرعة الاعتيادية:</span>
+                                <p class="leading-relaxed">${med.dosage}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900">
+                        <span class="font-bold block mb-0.5"><i class="fa-solid fa-triangle-exclamation text-amber-600 ml-1"></i> تحذيرات مهمة:</span>
+                        <p class="leading-relaxed">${med.warnings}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterMedications() {
+            const query = document.getElementById('med-search').value.trim().toLowerCase();
+            const cat = document.getElementById('med-category').value;
+
+            const filtered = medicationsData.filter(med => {
+                const matchesCat = (cat === 'all' || med.category === cat);
+                const matchesQuery = !query || 
+                    med.nameAr.toLowerCase().includes(query) || 
+                    med.nameEn.toLowerCase().includes(query) || 
+                    med.indications.toLowerCase().includes(query);
+                return matchesCat && matchesQuery;
+            });
+
+            renderMedications(filtered);
+        }
+
+        // =========================================================================
+        // 3. الحاسبات الطبية (Medical Calculators Logic)
+        // =========================================================================
+        function calculateBMI() {
+            const weight = parseFloat(document.getElementById('bmi-weight').value);
+            const heightCm = parseFloat(document.getElementById('bmi-height').value);
+            const gender = document.getElementById('bmi-gender').value;
+
+            if (!weight || !heightCm || weight <= 0 || heightCm <= 0) {
+                showToast('يرجى إدخال الوزن والطول بشكل صحيح', 'warning');
+                return;
+            }
+
+            const heightM = heightCm / 100;
+            const bmi = (weight / (heightM * heightM)).toFixed(1);
+
+            // حساب الوزن المثالي بمعادلة Devine
+            const heightInches = heightCm / 2.54;
+            const extraInches = Math.max(0, heightInches - 60);
+            const ibw = gender === 'male' 
+                ? (50 + 2.3 * extraInches).toFixed(1) 
+                : (45.5 + 2.3 * extraInches).toFixed(1);
+
+            let category = '';
+            let colorClass = '';
+            if (bmi < 18.5) {
+                category = 'نقص في الوزن (Underweight)';
+                colorClass = 'text-amber-700 bg-amber-100';
+            } else if (bmi < 25) {
+                category = 'وزن طبيعي وصحي (Normal Weight)';
+                colorClass = 'text-emerald-700 bg-emerald-100';
+            } else if (bmi < 30) {
+                category = 'زيادة في الوزن (Overweight)';
+                colorClass = 'text-orange-700 bg-orange-100';
+            } else {
+                category = 'سمنة (Obesity)';
+                colorClass = 'text-rose-700 bg-rose-100';
+            }
+
+            document.getElementById('bmi-result').innerHTML = `
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2 animate-fade-in">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500">مؤشر كتلة الجسم (BMI):</span>
+                        <span class="en-term text-lg font-extrabold text-medical-700">${bmi} kg/m²</span>
+                    </div>
+                    <div class="text-xs font-bold px-2.5 py-1.5 rounded-lg text-center ${colorClass}">
+                        ${category}
+                    </div>
+                    <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-xs">
+                        <span class="text-slate-600">الوزن المثالي التقريبي (IBW):</span>
+                        <span class="font-bold text-slate-900">${ibw} كجم</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function calculateHydrationCalories() {
+            const weight = parseFloat(document.getElementById('cal-weight').value);
+            const age = parseFloat(document.getElementById('cal-age').value);
+            const height = parseFloat(document.getElementById('cal-height').value);
+            const gender = document.getElementById('cal-gender').value;
+            const activity = parseFloat(document.getElementById('cal-activity').value);
+
+            if (!weight || !age || !height) {
+                showToast('يرجى إدخال الوزن والعمر والطول لحساب الاحتياج اليومي', 'warning');
+                return;
+            }
+
+            // معادلة Mifflin-St Jeor لحساب السعرات
+            let bmr = (10 * weight) + (6.25 * height) - (5 * age);
+            bmr = gender === 'male' ? bmr + 5 : bmr - 161;
+            const tdee = Math.round(bmr * activity);
+
+            // احتياج الماء اليومي (33 مل لكل كجم تقريباً)
+            const waterLiters = ((weight * 33) / 1000).toFixed(1);
+            const waterCups = Math.round((weight * 33) / 250);
+
+            document.getElementById('cal-result').innerHTML = `
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2 animate-fade-in">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-600"><i class="fa-solid fa-droplet text-cyan-600 ml-1"></i> احتياج الماء اليومي:</span>
+                        <span class="font-extrabold text-cyan-700">${waterLiters} لتر (${waterCups} أكواب)</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-1.5 border-t border-slate-100">
+                        <span class="text-xs font-bold text-slate-600"><i class="fa-solid fa-fire text-orange-500 ml-1"></i> السعرات للمحافظة على الوزن:</span>
+                        <span class="en-term font-extrabold text-slate-900">${tdee} kcal</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function evaluateVitals() {
+            const sys = parseInt(document.getElementById('bp-sys').value);
+            const dia = parseInt(document.getElementById('bp-dia').value);
+            const pulse = parseInt(document.getElementById('bp-pulse').value);
+
+            if (!sys || !dia) {
+                showToast('يرجى إدخال قراءة الضغط الانقباضي والانبساطي', 'warning');
+                return;
+            }
+
+            let bpStatus = '';
+            let bpColor = '';
+
+            if (sys < 90 || dia < 60) {
+                bpStatus = 'انخفاض ضغط الدم (Hypotension)';
+                bpColor = 'text-amber-800 bg-amber-100';
+            } else if (sys < 120 && dia < 80) {
+                bpStatus = 'ضغط دم طبيعي مثالي (Normal)';
+                bpColor = 'text-emerald-800 bg-emerald-100';
+            } else if (sys <= 129 && dia < 80) {
+                bpStatus = 'ضغط دم مرتفع قليلاً (Elevated)';
+                bpColor = 'text-yellow-800 bg-yellow-100';
+            } else if (sys <= 139 || (dia >= 80 && dia <= 89)) {
+                bpStatus = 'ارتفاع ضغط الدم - المرحلة الأولى (Stage 1 HTN)';
+                bpColor = 'text-orange-800 bg-orange-100';
+            } else if (sys >= 180 || dia >= 120) {
+                bpStatus = 'أزمة ارتفاع ضغط حادة - راجع الطوارئ فوراً!';
+                bpColor = 'text-rose-900 bg-rose-200';
+            } else {
+                bpStatus = 'ارتفاع ضغط الدم - المرحلة الثانية (Stage 2 HTN)';
+                bpColor = 'text-rose-800 bg-rose-100';
+            }
+
+            let pulseHtml = '';
+            if (pulse) {
+                let pulseNote = 'طبيعي (60-100)';
+                if (pulse < 60) pulseNote = 'بطء نبض (Bradycardia)';
+                if (pulse > 100) pulseNote = 'تسارع نبض (Tachycardia)';
+                pulseHtml = `
+                    <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-xs">
+                        <span class="text-slate-600">معدل النبض (${pulse} BPM):</span>
+                        <span class="font-bold text-slate-900">${pulseNote}</span>
+                    </div>
+                `;
+            }
+
+            document.getElementById('bp-result').innerHTML = `
+                <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2 animate-fade-in">
+                    <div class="text-xs font-bold px-2.5 py-1.5 rounded-lg text-center ${bpColor}">
+                        ${bpStatus} (${sys}/${dia})
+                    </div>
+                    ${pulseHtml}
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 4. دليل الإسعافات الأولية السريعة (First Aid Guide)
+        // =========================================================================
+        const firstAidData = [
+            {
+                id: 'burns',
+                title: 'الحروق الحرارية',
+                en: 'Thermal Burns',
+                icon: 'fa-fire-flame-curved',
+                steps: [
+                    'أبعد المصاب فوراً عن مصدر الحرارة أو اللهب بأمان.',
+                    'برّد منطقة الحرق بماء جارٍ فاتر (وليس مثلجاً) لمدة 10 إلى 20 دقيقة لتخفيف الألم وتقليل تلف الأنسجة.',
+                    'انزع الخواتم أو الساعات أو الملابس الضيقة برفق قبل بدء تورم المنطقة (إلا إذا كانت ملتصقة بالجلد).',
+                    'غطِّ الحرق بضمادة معقمة غير لاصقة أو قطعة شاش نظيفة.'
+                ],
+                donts: [
+                    'لا تضع الثلج مباشرة على الحرق، ولا تستخدم معجون الأسنان، الزبدة، أو الزيوت.',
+                    'لا تقم بفتح الفقاعات المائية الناتجة عن الحرق لتجنب التلوث البكتيري.'
+                ]
+            },
+            {
+                id: 'choking',
+                title: 'الاختناق / الغصة',
+                en: 'Choking (Heimlich Maneuver)',
+                icon: 'fa-lungs',
+                steps: [
+                    'إذا كان المصاب قادراً على السعال بقوة، شجعه على الاستمرار في السعال لطرد الجسم الغريب.',
+                    'إذا عجز عن الكلام أو التنفس، قف خلفه وقم بإمالته للأمام قليلاً ووجه 5 ضربات قوية بكعب اليد بين لوحي الكتف.',
+                    'إذا لم يخرج الجسم الغريب، نفّذ مناورة هيمليك: لف ذراعيك حول خصره، ضع قبضة يدك فوق السرة وتحت عظمة القص، واضغط بقوة للداخل وللأعلى 5 مرات.',
+                    'كرر التناوب بين الضربات الظهرية والضغطات البطنية حتى يخرج الجسم أو يصل الإسعاف.'
+                ],
+                donts: [
+                    'لا تضرب المصاب على ظهره وهو واقف باستقامة تامة حتى لا ينزلق الجسم الغريب لأسفل.',
+                    'لا تحاول إدخال أصابعك في فم المصاب بشكل أعمى ما لم ترَ الجسم الغريب بوضوح.'
+                ]
+            },
+            {
+                id: 'fainting',
+                title: 'الإغماء وفقدان الوعي المؤقت',
+                en: 'Fainting (Syncope)',
+                icon: 'fa-person-falling',
+                steps: [
+                    'ضع المصاب مستلقياً على ظهره في مكان جيد التهوية.',
+                    'ارفع ساقي المصاب لأعلى بنحو 30 سم (فوق مستوى القلب) لتعزيز تدفق الدم إلى الدماغ.',
+                    'فك أي ملابس ضيقة حول الرقبة أو الخصر (مثل ربطة العنق أو الحزام).',
+                    'تأكد من تنفسه بشكل طبيعي؛ وإذا استعاد وعيه، دعه يستريح لمدة 10-15 دقيقة قبل الجلوس تدريجياً.'
+                ],
+                donts: [
+                    'لا تحاول إجبار الشخص الفاقد للوعي على شرب الماء أو تناول الطعام.',
+                    'لا ترفعه للوقوف فور استعادة وعيه مباشرة لتجنب تكرار الإغماء.'
+                ]
+            },
+            {
+                id: 'wounds',
+                title: 'الجروح والنزيف الخارجي',
+                en: 'Cuts & Bleeding',
+                icon: 'fa-bandage',
+                steps: [
+                    'اغسل يديك أو ارتدِ قفازات نظيفة إن أمكن لحماية نفسك والمصاب.',
+                    'اضغط مباشرة وبقوة ثابتة على الجرح باستخدام شاش معقم أو قطعة قماش نظيفة لمدة 10-15 دقيقة دون رفعها.',
+                    'ارفع العضو المصاب (كالذراع أو الساق) فوق مستوى القلب لتقليل تدفق الدم.',
+                    'بعد توقف النزيف، نظف الجرح بالماء النظيف وغطّه بضمادة معقمة.'
+                ],
+                donts: [
+                    'إذا تشبعت قطعة الشاش بالدم، لا تنزعها بل ضع قطعة أخرى فوقها واستمر بالضغط.',
+                    'لا تنزع أي جسم غريب مغروس بعمق داخل الجرح، بل ثبّته حوله واطلب الإسعاف فوراً.'
+                ]
+            },
+            {
+                id: 'high_fever',
+                title: 'ارتفاع الحرارة الشديد / ضربة الشمس',
+                en: 'Heatstroke & High Fever',
+                icon: 'fa-temperature-arrow-up',
+                steps: [
+                    'انقل المصاب فوراً إلى مكان بارد ومظلل أو مكيف.',
+                    'خفف ملابسه الخارجية وابدأ بتبريد الجسم عبر مسحه بإسفنجة مبللة بماء فاتر أو وضعه أمام مروحة.',
+                    'ضع كمادات باردة على الرقبة، تحت الإبطين، ومنطقة الفخذين لسرعة خفض حرارة الجسم الداخلية.',
+                    'إذا كان واعياً تماماً، أعطه رشفات من الماء البارد أو محلول معالجة الجفاف.'
+                ],
+                donts: [
+                    'لا تستخدم الكحول الطبي لمسح جسم المصاب لأنه يُمتص عبر الجلد وقد يسبب تسمماً.',
+                    'لا تعطِ الأسبرين للأطفال أو المراهقين لخفض الحرارة.'
+                ]
+            }
+        ];
+
+        let activeFirstAidId = 'burns';
+
+        function renderFirstAid() {
+            const tabsEl = document.getElementById('first-aid-tabs');
+            tabsEl.innerHTML = firstAidData.map(item => {
+                const isActive = item.id === activeFirstAidId;
+                return `
+                    <button onclick="selectFirstAid('${item.id}')" 
+                        class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all ${
+                            isActive 
+                            ? 'bg-rose-600 text-white shadow-md shadow-rose-600/20' 
+                            : 'bg-slate-100 hover:bg-rose-50 text-slate-700'
+                        }">
+                        <i class="fa-solid ${item.icon}"></i>
+                        <span>${item.title}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const current = firstAidData.find(i => i.id === activeFirstAidId);
+            document.getElementById('first-aid-content').innerHTML = `
+                <div class="animate-fade-in space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-xl">
+                                <i class="fa-solid ${current.icon}"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-extrabold text-slate-900">${current.title}</h3>
+                                <span class="en-term text-xs font-semibold text-rose-600">${current.en}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200">
+                            <h4 class="font-bold text-base text-slate-900 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-list-ol text-emerald-600"></i>
+                                <span>خطوات الإسعاف بالترتيب:</span>
+                            </h4>
+                            <ol class="space-y-3">
+                                ${current.steps.map((step, idx) => `
+                                    <li class="flex items-start gap-3 text-sm text-slate-700">
+                                        <span class="w-6 h-6 rounded-full bg-medical-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                                        <span class="leading-relaxed">${step}</span>
+                                    </li>
+                                `).join('')}
+                            </ol>
+                        </div>
+
+                        <div class="lg:col-span-5 bg-rose-50 p-5 rounded-2xl border border-rose-200">
+                            <h4 class="font-bold text-base text-rose-900 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-ban text-rose-600"></i>
+                                <span>أخطاء شائعة يجب تجنبها:</span>
+                            </h4>
+                            <ul class="space-y-3">
+                                ${current.donts.map(dont => `
+                                    <li class="flex items-start gap-2.5 text-sm text-rose-900">
+                                        <i class="fa-solid fa-xmark text-rose-600 mt-1 shrink-0"></i>
+                                        <span class="leading-relaxed">${dont}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectFirstAid(id) {
+            activeFirstAidId = id;
+            renderFirstAid();
+        }
+
+        // =========================================================================
+        // 5. سجل المتابعة الصحية الشخصي (Local Health Tracker)
+        // =========================================================================
+        const STORAGE_KEY = 'medicare_pro_health_records_v1';
+
+        function toggleTrackerFields() {
+            const type = document.getElementById('tracker-type').value;
+            document.getElementById('fields-bp').classList.add('hidden');
+            document.getElementById('fields-glucose').classList.add('hidden');
+            document.getElementById('fields-glucose').classList.remove('grid');
+            document.getElementById('fields-medication').classList.add('hidden');
+
+            if (type === 'bp') {
+                document.getElementById('fields-bp').classList.remove('hidden');
+            } else if (type === 'glucose') {
+                document.getElementById('fields-glucose').classList.remove('hidden');
+                document.getElementById('fields-glucose').classList.add('grid');
+            } else if (type === 'medication') {
+                document.getElementById('fields-medication').classList.remove('hidden');
+            }
+        }
+
+        function getHealthRecords() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveHealthRecords(records) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            } catch (e) {
+                showToast('تعذر الحفظ في ذاكرة المتصفح', 'warning');
+            }
+        }
+
+        function addHealthRecord() {
+            const type = document.getElementById('tracker-type').value;
+            const notes = document.getElementById('track-notes').value.trim();
+            const now = new Date();
+            const timestamp = now.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' }) + ' - ' + 
+                              now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+
+            let record = { id: Date.now(), type, timestamp, notes };
+
+            if (type === 'bp') {
+                const sys = document.getElementById('track-sys').value;
+                const dia = document.getElementById('track-dia').value;
+                const pulse = document.getElementById('track-pulse').value;
+                if (!sys || !dia) {
+                    showToast('يرجى إدخال قراءة الضغط الانقباضي والانبساطي', 'warning');
+                    return;
+                }
+                record.title = `ضغط الدم: ${sys}/${dia} mmHg`;
+                record.subtitle = pulse ? `معدل النبض: ${pulse} نبضة/دقيقة` : 'قراءة ضغط دم';
+                record.badge = 'ضغط الدم';
+                record.badgeClass = 'bg-rose-100 text-rose-800';
+                document.getElementById('track-sys').value = '';
+                document.getElementById('track-dia').value = '';
+                document.getElementById('track-pulse').value = '';
+            } else if (type === 'glucose') {
+                const val = document.getElementById('track-glucose-val').value;
+                const state = document.getElementById('track-glucose-state').value;
+                if (!val) {
+                    showToast('يرجى إدخال قيمة قياس السكر', 'warning');
+                    return;
+                }
+                record.title = `سكر الدم: ${val} mg/dL`;
+                record.subtitle = `حالة القياس: ${state}`;
+                record.badge = 'سكر الدم';
+                record.badgeClass = 'bg-amber-100 text-amber-800';
+                document.getElementById('track-glucose-val').value = '';
+            } else if (type === 'medication') {
+                const medName = document.getElementById('track-med-name').value.trim();
+                const medDose = document.getElementById('track-med-dose').value.trim();
+                if (!medName) {
+                    showToast('يرجى إدخال اسم الدواء', 'warning');
+                    return;
+                }
+                record.title = medName;
+                record.subtitle = medDose || 'جرعة يومية مسجلة';
+                record.badge = 'دواء يومي';
+                record.badgeClass = 'bg-medical-100 text-medical-800';
+                document.getElementById('track-med-name').value = '';
+                document.getElementById('track-med-dose').value = '';
+            }
+
+            document.getElementById('track-notes').value = '';
+
+            const records = getHealthRecords();
+            records.unshift(record);
+            saveHealthRecords(records);
+            renderHealthRecords();
+            showToast('تم حفظ السجل الصحي في متصفحك بنجاح', 'success');
+        }
+
+        function deleteSingleRecord(id) {
+            const records = getHealthRecords().filter(r => r.id !== id);
+            saveHealthRecords(records);
+            renderHealthRecords();
+            showToast('تم حذف السجل', 'success');
+        }
+
+        function clearHealthRecords() {
+            const records = getHealthRecords();
+            if (records.length === 0) return;
+            saveHealthRecords([]);
+            renderHealthRecords();
+            showToast('تم مسح جميع السجلات المحفوظة', 'success');
+        }
+
+        function renderHealthRecords() {
+            const listEl = document.getElementById('health-records-list');
+            const records = getHealthRecords();
+
+            if (records.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                        <i class="fa-solid fa-clipboard-list text-3xl text-slate-300 mb-2"></i>
+                        <p class="font-bold text-slate-700 text-sm">لا توجد قراءات أو أدوية مسجلة بعد</p>
+                        <p class="text-xs text-slate-500 mt-1">استخدم النموذج الجانبي لإضافة أول قراءة للضغط أو السكر أو دوائك اليومي.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = records.map(r => `
+                <div class="bg-slate-50 hover:bg-white p-4 rounded-2xl border border-slate-200 transition flex items-start justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-lg ${r.badgeClass}">${r.badge}</span>
+                            <span class="text-xs text-slate-400"><i class="fa-regular fa-clock ml-1"></i>${r.timestamp}</span>
+                        </div>
+                        <h4 class="font-extrabold text-base text-slate-900">${r.title}</h4>
+                        <p class="text-xs text-slate-600">${r.subtitle}</p>
+                        ${r.notes ? `<p class="text-xs text-slate-500 bg-white px-2.5 py-1 rounded-lg border border-slate-100 mt-1">ملاحظة: ${r.notes}</p>` : ''}
+                    </div>
+                    <button onclick="deleteSingleRecord(${r.id})" title="حذف السجل" class="text-slate-400 hover:text-rose-600 p-2 rounded-lg transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // التنقل بين التبويبات والإشعارات العامة
+        // =========================================================================
+        function switchTab(tabId) {
+            // إخفاء جميع الأقسام
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            // إظهار القسم المطلوب
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            // تحديث حالة أزرار التنقل
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+            });
+
+            const activeBtn = document.getElementById('nav-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+            }
+        }
+
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const box = document.getElementById('toast-box');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+
+            msg.textContent = message;
+            if (type === 'warning') {
+                icon.className = 'fa-solid fa-circle-exclamation text-amber-400 text-lg';
+            } else {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-lg';
+            }
+
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 3200);
+        }
+
+        // تهيئة التطبيق عند التحميل
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSymptomsGrid();
+            renderMedications(medicationsData);
+            renderFirstAid();
+            renderHealthRecords();
+        });
+    </script>
+</body>
+</html>
